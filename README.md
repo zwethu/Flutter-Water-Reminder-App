@@ -63,13 +63,15 @@ flutter pub get
 Then set up your own services:
 
 1. **Firebase**: make a project, turn on Email/Password login and Firestore, then run `flutterfire configure`.
-2. **Weather**: get a free key from [WeatherAPI.com](https://www.weatherapi.com/) and put it in `lib/services/weather_service.dart`. Do not commit your key.
+2. **Weather**: get a free key from [WeatherAPI.com](https://www.weatherapi.com/). Copy `env.example.json` to `env.json` and put your key in it. Git ignores `env.json`.
 
 Start the app:
 
 ```bash
-flutter run
+flutter run --dart-define-from-file=env.json
 ```
+
+Use the same flag for `flutter build`. Without it, the app has no weather data.
 
 If you change a Hive model, make the adapters again:
 

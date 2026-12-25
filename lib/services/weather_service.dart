@@ -16,8 +16,10 @@ class WeatherService {
   WeatherService._internal();
 
   /// WeatherAPI.com API key
-  /// TODO: Replace with your actual API key from https://www.weatherapi.com/
-  static const String _apiKey = '353e9f42108a4130ba0142834262802';
+  ///
+  /// Comes from env.json, which is not saved in git:
+  /// flutter run --dart-define-from-file=env.json
+  static const String _apiKey = String.fromEnvironment('WEATHER_API_KEY');
 
   /// Base URL for WeatherAPI.com
   static const String _baseUrl = 'https://api.weatherapi.com/v1';
@@ -60,13 +62,17 @@ class WeatherService {
   ///
   /// Returns [WeatherModel] if successful, null if failed
   Future<WeatherModel?> fetchCurrentWeather(String city, String country) async {
+    if (_apiKey.isEmpty) {
+      debugPrint('❌ No weather API key. Run with --dart-define-from-file=env.json');
+      return null;
+    }
+
     try {
       // Build query string: "city,country"
       final query = Uri.encodeComponent('$city,$country');
       final url = Uri.parse('$_baseUrl/current.json?key=$_apiKey&q=$query');
 
       debugPrint('🌤️ Fetching weather for $city, $country');
-      debugPrint('📡 URL: $url');
 
       // Make HTTP GET request with timeout
       final response = await http.get(url).timeout(_httpTimeout);
@@ -222,7 +228,7 @@ class WeatherService {
     debugPrint('║           🧪 WEATHER API CONNECTION TEST                  ║');
     debugPrint('╠══════════════════════════════════════════════════════════╣');
     debugPrint('║ Testing: $testCity, $testCountry');
-    debugPrint('║ API Key: ${_apiKey.substring(0, 8)}...${_apiKey.substring(_apiKey.length - 4)}');
+    debugPrint('║ API Key: ${_apiKey.isEmpty ? 'missing' : 'found'}');
     debugPrint('╚══════════════════════════════════════════════════════════╝');
     debugPrint('');
 
